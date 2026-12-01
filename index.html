@@ -792,6 +792,282 @@ button, select {
     }
 }
 
+
+/* Modern White Theme */
+
+:root {
+    color-scheme: light;
+
+    --bg: #ffffff;
+    --card: #ffffff;
+    --card-2: #f5f5f7;
+    --border: #e5e7eb;
+    --text: #171717;
+    --muted: #606060;
+    --accent: #18181b;
+}
+
+html, body {
+    background: #ffffff;
+    color: #171717;
+}
+
+header {
+    background: rgba(255,255,255,.96);
+    border-bottom: 1px solid #e5e7eb;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 2px 12px rgba(0,0,0,.03);
+}
+
+#meta, #quality-hint {
+    color: #737373;
+}
+
+.preferences select {
+    background: #f5f5f7;
+    color: #171717;
+    border-color: #e5e7eb;
+}
+
+.control {
+    background: #f5f5f7;
+    color: #171717;
+    border-color: #e5e7eb;
+}
+
+.control:hover {
+    background: #eaeaec;
+}
+
+/* Homepage hero */
+
+.hero-shell {
+    background: #f5f5f7;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 12px 40px rgba(0,0,0,.05);
+}
+
+.hero-title {
+    color: #171717;
+    font-weight: 750;
+}
+
+.hero-kicker {
+    color: #737373;
+}
+
+.hero-subtitle {
+    color: #606060;
+}
+
+.hero-stat strong {
+    color: #171717;
+}
+
+.hero-stat span {
+    color: #737373;
+}
+
+.hero-primary {
+    background: #18181b;
+    color: #ffffff;
+}
+
+.hero-primary:hover {
+    background: #38383b;
+}
+
+.hero-secondary {
+    background: #ffffff;
+    color: #171717;
+    border: 1px solid #d4d4d8;
+}
+
+.hero-secondary:hover {
+    background: #eaeaec;
+}
+
+.hero-overlay {
+    background: linear-gradient(
+        90deg,
+        #f5f5f7 0%,
+        #f5f5f7 23%,
+        rgba(245,245,247,.85) 30%,
+        rgba(245,245,247,0) 44%
+    );
+}
+
+.hero-wall-fade-top {
+    background: linear-gradient(
+        180deg,
+        rgba(245,245,247,.6),
+        transparent
+    );
+}
+
+.hero-wall-fade-bottom {
+    background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(245,245,247,.75)
+    );
+}
+
+.hero-tile {
+    background: #e5e7eb;
+    border: 2px solid #ffffff;
+    box-shadow: 0 5px 18px rgba(0,0,0,.10);
+}
+
+.hero-tile.loading {
+    background: #e5e7eb;
+    animation: none;
+}
+
+/* Albums and photographs */
+
+.album, .photo {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    color: #171717;
+}
+
+.album {
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.album:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,.09);
+}
+
+.album img, .photo img {
+    background: #f0f0f2;
+}
+
+.album-name {
+    color: #171717;
+}
+
+.album-count {
+    color: #737373;
+}
+
+.album.loading, .photo.loading {
+    background: #f0f0f2;
+    animation: none;
+}
+
+.album.failed, .photo.failed {
+    background: #f0f0f2;
+}
+
+.filename {
+    color: #ffffff;
+}
+
+/* Download buttons */
+
+.download-icon {
+    background: rgba(255,255,255,.94);
+    color: #171717;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.download-icon:hover {
+    background: #eaeaec;
+}
+
+/* Download dialog */
+
+#download-dialog {
+    background: #ffffff;
+    color: #171717;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 20px 80px rgba(0,0,0,.15);
+}
+
+#download-dialog::backdrop {
+    background: rgba(0,0,0,.30);
+}
+
+.download-choice {
+    background: #f5f5f7;
+    color: #171717;
+    border-color: #e5e7eb;
+}
+
+.download-choice:hover {
+    background: #eaeaec;
+}
+
+.download-choice small {
+    color: #737373;
+}
+
+#download-progress {
+    accent-color: #18181b;
+}
+
+/* Fullscreen photo viewer */
+
+#lightbox {
+    background: rgba(255,255,255,.99);
+}
+
+.lightbox-bar {
+    background: linear-gradient(
+        #ffffff,
+        rgba(255,255,255,.75)
+    );
+    color: #171717;
+}
+
+.lightbox-bar a {
+    color: #2563eb;
+}
+
+#close {
+    color: #171717;
+}
+
+.nav {
+    background: rgba(245,245,247,.95);
+    color: #171717;
+    border: 1px solid #e5e7eb;
+}
+
+#counter {
+    color: #606060;
+}
+
+#full-image {
+    border-radius: 8px;
+}
+
+/* Farsi hero gradient */
+
+[dir="rtl"] .hero-overlay {
+    background: linear-gradient(
+        270deg,
+        #f5f5f7 0%,
+        rgba(245,245,247,.85) 26%,
+        transparent 48%
+    );
+}
+
+@media (max-width: 1100px) {
+    .hero-overlay,
+    [dir="rtl"] .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            #f5f5f7 0%,
+            rgba(245,245,247,.85) 30%,
+            transparent 65%
+        );
+    }
+}
+
 </style>
 
 <link rel="dns-prefetch" href="//raw.githubusercontent.com">
@@ -1671,4 +1947,5 @@ loadPhotos();
 
 </body>
 </html>
+
 
