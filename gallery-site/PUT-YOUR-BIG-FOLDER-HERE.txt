@@ -1,0 +1,3 @@
+Put your big folder (the one with sub-folders of images/videos) right here,
+next to make_gallery.py. Then open Git Bash in THIS folder and paste the
+commands your assistant gave you. You can delete this note afterward.

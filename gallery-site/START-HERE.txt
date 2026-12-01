@@ -1,0 +1,52 @@
+=====================================================================
+  PHOTO & VIDEO GALLERY  -  what to do
+=====================================================================
+
+1) Put your BIG FOLDER (the one with sub-folders of images/videos)
+   right here in this folder, next to make_gallery.py.
+
+2) Right-click inside THIS folder -> "Git Bash Here".
+
+3) Copy-paste this whole block into Git Bash and press Enter:
+
+-------------------------------------------------------------------
+git config --global user.name "Kamyar"
+git config --global user.email "lakdashtikamyar@gmail.com"
+git init
+git branch -M main
+git remote add origin https://github.com/KamyarPhotoAccount/Photos.git
+python make_gallery.py
+git add .
+git commit -m "Add photo gallery"
+git push -u origin main
+-------------------------------------------------------------------
+
+   (A browser window will pop up during "push" -> log in to GitHub
+    and click Authorize. You never type your password in the terminal.)
+
+4) On the GitHub website: your "Photos" repo ->
+   Settings -> Pages -> Deploy from a branch -> main / root -> Save.
+   Wait about 1 minute.
+
+5) Your gallery is live and shareable at:
+   https://KamyarPhotoAccount.github.io/Photos/
+
+=====================================================================
+  TO ADD MORE PHOTOS/VIDEOS LATER
+=====================================================================
+   Add the files to your big folder, then in Git Bash here run:
+
+   python make_gallery.py
+   git add .
+   git commit -m "Add more photos"
+   git push
+
+   The link stays the same.
+
+Notes:
+ - Images: .jpg .jpeg .png .gif .webp .svg .bmp .avif
+ - Videos: .mp4 .webm .mov .m4v .ogv   (max 100 MB each on GitHub)
+ - Sub-folders are kept as-is; the gallery shows one section per folder.
+ - Need Python? Free at https://www.python.org/downloads/
+   (tick "Add Python to PATH" when installing)
+ - Need Git Bash? Free at https://git-scm.com/downloads
