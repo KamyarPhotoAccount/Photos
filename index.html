@@ -683,6 +683,115 @@ button, select {
         transition: none !important;
     }
 }
+
+/* Fixed live photo wall */
+
+.hero-wall {
+    overflow: hidden;
+    direction: ltr;
+}
+
+.hero-track {
+    top: 0;
+    bottom: auto;
+    height: max-content;
+    gap: 0;
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+}
+
+.hero-tile {
+    flex-shrink: 0 !important;
+    flex-grow: 0;
+    width: 100%;
+    height: auto;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #24262d;
+}
+
+.hero-tile.small {
+    aspect-ratio: 1 / 1;
+}
+
+.hero-tile.medium {
+    aspect-ratio: 4 / 3;
+}
+
+.hero-tile.tall {
+    aspect-ratio: 4 / 5;
+}
+
+.hero-tile.wide {
+    aspect-ratio: 16 / 10;
+}
+
+.hero-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hero-track:nth-child(1) {
+    animation: continuousDown 160s linear infinite;
+}
+
+.hero-track:nth-child(2) {
+    animation: continuousDown 190s linear infinite;
+}
+
+.hero-track:nth-child(3) {
+    animation: continuousDown 175s linear infinite;
+}
+
+.hero-track:nth-child(4) {
+    animation: continuousDown 210s linear infinite;
+}
+
+@keyframes continuousDown {
+    from {
+        transform: translateY(-50%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+.hero-tile.loading {
+    animation: none;
+    background: #24262d;
+}
+
+.hero-overlay {
+    background: linear-gradient(
+        90deg,
+        rgba(8,10,14,.85) 0%,
+        rgba(8,10,14,.55) 25%,
+        rgba(8,10,14,.08) 42%,
+        transparent 100%
+    );
+}
+
+@media (max-width: 700px) {
+    .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(8,10,14,.85),
+            rgba(8,10,14,.15)
+        );
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-track {
+        animation: none !important;
+        transform: none;
+    }
+}
+
 </style>
 
 <link rel="dns-prefetch" href="//raw.githubusercontent.com">
@@ -939,7 +1048,7 @@ function makeImage(path, wrapperForLoading = null) {
         wrapperForLoading?.classList.remove("loading");
     };
 
-    img.src = imageUrl(path);
+    img.src = wrapperForLoading?.classList.contains("hero-tile") ? previewUrl(path) : imageUrl(path);
     return img;
 }
 
@@ -996,7 +1105,7 @@ function makeHeroWall() {
         const doubled = shifted.concat(shifted);
 
         doubled.forEach((path, i) => {
-            const tile = element("div", "hero-tile " + shapes[(i + c) % shapes.length]);
+            const tile = element("div", "hero-tile " + shapes[((i % shifted.length) + c) % shapes.length]);
             tile.appendChild(makeImage(path, tile));
             track.appendChild(tile);
         });
@@ -1562,3 +1671,4 @@ loadPhotos();
 
 </body>
 </html>
+
