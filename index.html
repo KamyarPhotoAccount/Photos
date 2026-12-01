@@ -1,0 +1,309 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Photos</title>
+<meta property="og:title" content="My Photos">
+<meta property="og:type" content="website">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0e0f12; color: #e8e8ea;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    padding: 28px 20px 18px; text-align: center;
+    border-bottom: 1px solid #23252b;
+    position: sticky; top: 0;
+    background: rgba(14,15,18,0.85); backdrop-filter: blur(10px); z-index: 5;
+  }
+  header h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+  header .meta { margin-top: 6px; font-size: 0.85rem; color: #8a8d96; }
+  main { max-width: 1400px; margin: 0 auto; padding: 8px 4px 0; }
+  .group { padding: 8px 0 4px; }
+  .group-title {
+    margin: 18px 16px 4px; font-size: 1.02rem; font-weight: 620;
+    color: #cfd2d8; letter-spacing: -0.01em;
+    display: flex; align-items: baseline; gap: 10px;
+    border-bottom: 1px solid #23252b; padding-bottom: 10px;
+  }
+  .group-count { font-size: 0.78rem; font-weight: 400; color: #8a8d96; }
+  .grid {
+    display: grid; gap: 10px; padding: 14px 16px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .tile {
+    position: relative; display: block; border-radius: 12px; overflow: hidden;
+    background: #1a1c22; aspect-ratio: 1 / 1; text-decoration: none; color: inherit;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .tile:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+  .tile img, .tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); pointer-events: none;
+  }
+  .tile .play::after {
+    content: ""; position: absolute; top: 50%; left: 54%;
+    transform: translate(-50%, -50%);
+    border-style: solid; border-width: 11px 0 11px 18px;
+    border-color: transparent transparent transparent #fff;
+  }
+  .caption {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px;
+    font-size: 0.78rem; background: linear-gradient(transparent, rgba(0,0,0,0.72));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .status { text-align: center; color: #8a8d96; padding: 70px 24px; line-height: 1.6; }
+  .status a { color: #7fb0ff; }
+  footer { text-align: center; padding: 26px 16px 40px; color: #666a73; font-size: 0.8rem; }
+  .lb {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center; z-index: 50; touch-action: none;
+  }
+  .lb.open { display: flex; }
+  .lb img { max-width: 94vw; max-height: 84vh; border-radius: 6px; }
+  .lb .bar {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; font-size: 0.9rem; color: #ddd;
+    background: linear-gradient(rgba(0,0,0,0.5), transparent);
+  }
+  .lb .bar a { color: #7fb0ff; text-decoration: none; }
+  .lb button { background: none; border: none; color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; padding: 6px 12px; }
+  .lb .nav { position: fixed; top: 50%; transform: translateY(-50%); font-size: 2.6rem; color: #fff; cursor: pointer; padding: 10px 16px; user-select: none; opacity: 0.7; }
+  .lb .nav:hover { opacity: 1; }
+  .lb .prev { left: 4px; } .lb .next { right: 4px; }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 7px; padding: 10px; }
+    .lb .nav { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="title">My Photos</h1>
+    <div class="meta" id="meta">Loading&hellip;</div>
+  </header>
+
+  <main id="grid">
+    <div class="status" id="status">Loading your photos&hellip;</div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <div class="lb" id="lb" aria-hidden="true">
+    <div class="bar">
+      <a id="lb-open" href="#" target="_blank" rel="noopener">Open original &#8599;</a>
+      <button id="lb-close" aria-label="Close">&times;</button>
+    </div>
+    <span class="nav prev" id="lb-prev" aria-label="Previous">&#8249;</span>
+    <img id="lb-img" src="" alt="">
+    <video id="lb-video" src="" controls playsinline style="display:none; max-width:94vw; max-height:84vh; border-radius:6px;"></video>
+    <span class="nav next" id="lb-next" aria-label="Next">&#8250;</span>
+  </div>
+
+<script>
+  // ------- Which repo to read. Change these two if you ever rename things. -------
+  var OWNER  = "KamyarPhotoAccount";
+  var REPO   = "Photos";
+  var BRANCH = "main";
+  var GALLERY_TITLE = "My Photos";
+  // ------------------------------------------------------------------------------
+
+  var IMAGE_EXTS = ["jpg","jpeg","png","gif","webp","bmp","svg","avif","apng","ico"];
+  var VIDEO_EXTS = ["mp4","webm","mov","m4v","ogv"];
+  // Folders/files to ignore (e.g. the leftover helper folder).
+  var IGNORE_PREFIXES = ["gallery-site/"];
+  var IGNORE_NAMES = ["index.html"];
+
+  document.getElementById("title").textContent = GALLERY_TITLE;
+  document.title = GALLERY_TITLE;
+
+  var statusEl = document.getElementById("status");
+  var gridEl   = document.getElementById("grid");
+  var metaEl   = document.getElementById("meta");
+  var footerEl = document.getElementById("footer");
+
+  function extOf(path) {
+    var dot = path.lastIndexOf(".");
+    return dot === -1 ? "" : path.slice(dot + 1).toLowerCase();
+  }
+  function baseName(path) {
+    var slash = path.lastIndexOf("/");
+    var name = slash === -1 ? path : path.slice(slash + 1);
+    var dot = name.lastIndexOf(".");
+    return dot === -1 ? name : name.slice(0, dot);
+  }
+  function folderOf(path) {
+    var slash = path.lastIndexOf("/");
+    return slash === -1 ? "" : path.slice(0, slash);
+  }
+  function escapeHtml(s) {
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function showStatus(html) {
+    gridEl.innerHTML = '<div class="status">' + html + '</div>';
+  }
+
+  var apiUrl = "https://api.github.com/repos/" + OWNER + "/" + REPO +
+               "/git/trees/" + BRANCH + "?recursive=1";
+
+  fetch(apiUrl, { headers: { "Accept": "application/vnd.github+json" } })
+    .then(function(res) {
+      if (res.status === 403) throw new Error("rate");
+      if (res.status === 404 || res.status === 409) throw new Error("empty");
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      var tree = (data && data.tree) || [];
+      var media = [];
+      tree.forEach(function(e) {
+        if (e.type !== "blob") return;
+        var path = e.path;
+        for (var i = 0; i < IGNORE_PREFIXES.length; i++) {
+          if (path.indexOf(IGNORE_PREFIXES[i]) === 0) return;
+        }
+        if (IGNORE_NAMES.indexOf(path) !== -1) return;
+        var ext = extOf(path);
+        if (IMAGE_EXTS.indexOf(ext) !== -1) media.push({ path: path, kind: "image" });
+        else if (VIDEO_EXTS.indexOf(ext) !== -1) media.push({ path: path, kind: "video" });
+      });
+
+      media.sort(function(a, b) {
+        return a.path.toLowerCase() < b.path.toLowerCase() ? -1 :
+               a.path.toLowerCase() > b.path.toLowerCase() ? 1 : 0;
+      });
+
+      if (media.length === 0) {
+        metaEl.textContent = "No photos yet";
+        showStatus("No photos or videos in this repository yet.<br><br>" +
+          "Add image or video files to the <b>" + escapeHtml(REPO) + "</b> repo " +
+          "(drag them in on GitHub &rarr; Add file &rarr; Upload files) and reload this page.");
+        return;
+      }
+
+      // Group by folder, preserving sort order.
+      var groups = {};
+      var order = [];
+      media.forEach(function(m) {
+        var f = folderOf(m.path);
+        if (!(f in groups)) { groups[f] = []; order.push(f); }
+        groups[f].push(m);
+      });
+      order.sort(function(a, b) {
+        if (a === "") return -1; if (b === "") return 1;
+        return a.toLowerCase() < b.toLowerCase() ? -1 : 1;
+      });
+
+      var html = "";
+      order.forEach(function(f) {
+        var items = groups[f];
+        var heading = f === "" ? "Main folder" : escapeHtml(f);
+        var n = items.length;
+        html += '<section class="group"><h2 class="group-title">' + heading +
+                ' <span class="group-count">' + n + (n === 1 ? " item" : " items") +
+                '</span></h2><div class="grid">';
+        items.forEach(function(m) {
+          var url = "https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/" + BRANCH + "/" + m.path.split("/").map(encodeURIComponent).join("/");        // relative URL, served by GitHub Pages
+          var label = escapeHtml(baseName(m.path));
+          if (m.kind === "video") {
+            html += '<a class="tile" href="' + url + '" data-full="' + url + '" data-kind="video">' +
+                    '<video src="' + url + '#t=0.1" muted playsinline preload="metadata"></video>' +
+                    '<span class="play"></span><span class="caption">' + label + '</span></a>';
+          } else {
+            html += '<a class="tile" href="' + url + '" data-full="' + url + '" data-kind="image">' +
+                    '<img src="' + url + '" alt="' + label + '" loading="lazy">' +
+                    '<span class="caption">' + label + '</span></a>';
+          }
+        });
+        html += '</div></section>';
+      });
+      gridEl.innerHTML = html;
+
+      var nFolders = order.filter(function(f){ return f !== ""; }).length;
+      metaEl.textContent = nFolders > 0
+        ? media.length + " items across " + nFolders + " folder" + (nFolders === 1 ? "" : "s")
+        : media.length + (media.length === 1 ? " item" : " items");
+      if (data.truncated) {
+        footerEl.textContent = "Note: this repo has a very large number of files; some may not be listed.";
+      }
+      wireLightbox();
+    })
+    .catch(function(err) {
+      metaEl.textContent = "";
+      if (err.message === "empty") {
+        showStatus("This gallery is set up, but there are no photos in the repository yet.<br><br>" +
+          "Upload images/videos to the <b>" + escapeHtml(REPO) + "</b> repo and reload.");
+      } else if (err.message === "rate") {
+        showStatus("GitHub is temporarily rate-limiting this page (too many loads in a short time).<br>" +
+          "Please wait a few minutes and reload.");
+      } else {
+        showStatus("Couldn't load the photo list (" + escapeHtml(err.message) + ").<br>" +
+          "Check that the repo <b>" + escapeHtml(OWNER) + "/" + escapeHtml(REPO) +
+          "</b> is public and the branch is <b>" + escapeHtml(BRANCH) + "</b>.");
+      }
+    });
+
+  // ---------- Lightbox ----------
+  function wireLightbox() {
+    var tiles = Array.prototype.slice.call(document.querySelectorAll(".tile"));
+    var lb = document.getElementById("lb");
+    var lbImg = document.getElementById("lb-img");
+    var lbVideo = document.getElementById("lb-video");
+    var lbOpen = document.getElementById("lb-open");
+    var idx = -1;
+
+    function show(i) {
+      if (i < 0) i = tiles.length - 1;
+      if (i >= tiles.length) i = 0;
+      idx = i;
+      var t = tiles[idx];
+      var full = t.getAttribute("data-full");
+      var kind = t.getAttribute("data-kind");
+      lbVideo.pause();
+      if (kind === "video") {
+        lbImg.style.display = "none"; lbImg.src = "";
+        lbVideo.style.display = "block"; lbVideo.src = full;
+        lbVideo.play().catch(function(){});
+      } else {
+        lbVideo.style.display = "none"; lbVideo.src = "";
+        lbImg.style.display = "block"; lbImg.src = full;
+      }
+      lbOpen.href = full;
+      lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
+    }
+    function close() {
+      lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true");
+      lbImg.src = ""; lbVideo.pause(); lbVideo.src = "";
+    }
+    tiles.forEach(function(t, i) {
+      t.addEventListener("click", function(e) { e.preventDefault(); show(i); });
+    });
+    document.getElementById("lb-close").addEventListener("click", close);
+    document.getElementById("lb-prev").addEventListener("click", function(e){ e.stopPropagation(); show(idx-1); });
+    document.getElementById("lb-next").addEventListener("click", function(e){ e.stopPropagation(); show(idx+1); });
+    lb.addEventListener("click", function(e) { if (e.target === lb) close(); });
+    document.addEventListener("keydown", function(e) {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") show(idx-1);
+      else if (e.key === "ArrowRight") show(idx+1);
+    });
+    var sx = 0;
+    lb.addEventListener("touchstart", function(e){ sx = e.changedTouches[0].clientX; }, {passive:true});
+    lb.addEventListener("touchend", function(e){
+      var dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+    }, {passive:true});
+  }
+</script>
+</body>
+</html>
+
