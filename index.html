@@ -306,6 +306,165 @@ button {
     }
 }
 
+
+/* Quality, language and download controls */
+
+.preferences {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.preference {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.preferences select {
+    background: #24262d;
+    color: #e8e8ea;
+    border: 1px solid #343640;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+#quality-hint {
+    color: #9699a2;
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+.album-wrapper, .photo-wrapper {
+    position: relative;
+    min-width: 0;
+}
+
+.album-wrapper > .album,
+.photo-wrapper > .photo {
+    display: block;
+    width: 100%;
+}
+
+.download-icon {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+    z-index: 2;
+    border: 1px solid #ffffff30;
+    border-radius: 10px;
+    background: #101114df;
+    color: white;
+    padding: 9px;
+    display: grid;
+    place-items: center;
+}
+
+.download-icon:hover {
+    background: #393c46;
+}
+
+.download-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.album img, .photo img {
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+.album img.loaded, .photo img.loaded {
+    opacity: 1;
+}
+
+.album.loading, .photo.loading {
+    animation: none;
+}
+
+.lightbox-bar {
+    flex-wrap: wrap;
+}
+
+#download-dialog {
+    width: min(440px, 92vw);
+    background: #1a1c22;
+    color: #e8e8ea;
+    border: 1px solid #393c46;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 20px 80px #0008;
+}
+
+#download-dialog::backdrop {
+    background: #000a;
+}
+
+#download-dialog h2 {
+    margin: 0 0 10px;
+}
+
+.download-choice {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: start;
+    background: #24262d;
+    border: 1px solid #393c46;
+}
+
+.download-choice:hover {
+    background: #343640;
+}
+
+.download-choice small {
+    display: block;
+    color: #a4a6af;
+    margin-top: 6px;
+}
+
+#download-progress {
+    width: 100%;
+    margin-top: 14px;
+    accent-color: #8ab4ff;
+}
+
+#download-status {
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+[dir="rtl"] .album-info {
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .preferences {
+        gap: 8px;
+    }
+
+    .preferences select {
+        padding: 8px;
+    }
+
+    .download-icon {
+        padding: 7px;
+    }
+
+    .lightbox-bar {
+        font-size: 12px;
+    }
+}
+
 </style>
 <link rel="dns-prefetch" href="//raw.githubusercontent.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
@@ -349,25 +508,153 @@ button {
 const OWNER = "KamyarPhotoAccount";
 const REPO = "Photos";
 const BRANCH = "main";
-
 const PAGE_SIZE = 30;
+
 const IMAGE_EXTS = /\.(jpg|jpeg|png|webp|gif|bmp|avif)$/i;
 
 const main = document.getElementById("main");
 const meta = document.getElementById("meta");
-
 const lightbox = document.getElementById("lightbox");
 const fullImage = document.getElementById("full-image");
 
-let albums = new Map();
+const albums = new Map();
+const originalSizes = new Map();
+
 let totalPhotos = 0;
 let currentAlbum = null;
 let currentPage = 0;
 let currentPhoto = 0;
+let ready = false;
+let loadError = false;
+let truncated = false;
+let downloadBusy = false;
+let downloadPaths = [];
+let downloadName = "";
+let downloadIsAlbum = false;
+
+function saved(key, fallback) {
+    try {
+        return localStorage.getItem(key) || fallback;
+    } catch (_) {
+        return fallback;
+    }
+}
+
+let quality = saved("photoQuality", "low");
+let language = saved("photoLanguage", "en");
+
+if (!["low", "high"].includes(quality)) quality = "low";
+if (!["en", "fa"].includes(language)) language = "en";
+
+function remember(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch (_) {}
+}
+
+const translations = {
+    en: {
+        title: "My Photos",
+        quality: "Quality",
+        language: "Language",
+        low: "Low quality",
+        high: "High quality",
+        lowHint: "Data saver - faster browsing",
+        highHint: "Original resolution - higher data usage",
+        photos: "photos",
+        albums: "albums",
+        mainAlbum: "Main album",
+        back: "All albums",
+        previous: "Previous",
+        next: "Next",
+        showing: "Showing",
+        of: "of",
+        download: "Download",
+        downloadAlbum: "Download album",
+        downloadPhoto: "Download photo",
+        original: "Open original",
+        highDesc: "Original files - maximum resolution",
+        lowDesc: "Smaller WebP files - save data",
+        loading: "Loading your photographs...",
+        failed: "Unable to load photographs. Refresh to retry.",
+        unavailable: "Preview unavailable",
+        preparing: "Preparing download...",
+        downloading: "Downloading",
+        packing: "Creating ZIP file...",
+        completed: "Download ready.",
+        close: "Close",
+        cancel: "Cancel",
+        noPhotos: "No photographs yet.",
+        large: "Large album: downloading may require significant memory and data. Continue?",
+        incomplete: "Some photographs may not be listed."
+    },
+    fa: {
+        title: "عکس‌های من",
+        quality: "کیفیت",
+        language: "زبان",
+        low: "کیفیت پایین",
+        high: "کیفیت بالا",
+        lowHint: "مصرف اینترنت کمتر و بارگذاری سریع‌تر",
+        highHint: "وضوح اصلی و مصرف اینترنت بیشتر",
+        photos: "عکس",
+        albums: "آلبوم",
+        mainAlbum: "آلبوم اصلی",
+        back: "همه آلبوم‌ها",
+        previous: "قبلی",
+        next: "بعدی",
+        showing: "نمایش",
+        of: "از",
+        download: "دانلود",
+        downloadAlbum: "دانلود آلبوم",
+        downloadPhoto: "دانلود عکس",
+        original: "مشاهده عکس اصلی",
+        highDesc: "فایل‌های اصلی با بالاترین وضوح",
+        lowDesc: "فایل‌های WebP کم‌حجم برای کاهش مصرف اینترنت",
+        loading: "در حال بارگذاری عکس‌ها...",
+        failed: "بارگذاری ناموفق بود. صفحه را دوباره بارگذاری کنید.",
+        unavailable: "پیش‌نمایش موجود نیست",
+        preparing: "در حال آماده‌سازی دانلود...",
+        downloading: "در حال دانلود",
+        packing: "در حال ساخت فایل ZIP...",
+        completed: "فایل آماده دانلود است.",
+        close: "بستن",
+        cancel: "انصراف",
+        noPhotos: "هنوز عکسی وجود ندارد.",
+        large: "این آلبوم حجیم است و دانلود آن ممکن است حافظه و اینترنت زیادی مصرف کند. ادامه می‌دهید؟",
+        incomplete: "ممکن است بعضی عکس‌ها نمایش داده نشوند."
+    }
+};
+
+const t = key => translations[language][key];
+
+function number(n) {
+    return Number(n).toLocaleString(
+        language === "fa" ? "fa-IR" : "en-US"
+    );
+}
+
+function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+
+function encoded(path) {
+    return path.split("/").map(encodeURIComponent).join("/");
+}
 
 function rawUrl(path) {
     return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/` +
-        path.split("/").map(encodeURIComponent).join("/");
+        encoded(path);
+}
+
+function previewUrl(path) {
+    return "./thumbnails/" + encoded(path) + ".webp";
+}
+
+function imageUrl(path, mode = quality) {
+    return mode === "high" ? rawUrl(path) : previewUrl(path);
 }
 
 function fileName(path) {
@@ -375,123 +662,137 @@ function fileName(path) {
 }
 
 function albumName(path) {
-    return path.replace(/^images\//, "") || "Main album";
+    return path.replace(/^images\/?/, "") || t("mainAlbum");
 }
 
-function makeElement(tag, className, text) {
-    const el = document.createElement(tag);
-
-    if (className) el.className = className;
-    if (text !== undefined) el.textContent = text;
-
-    return el;
+function downloadFileName(path, mode) {
+    const name = fileName(path);
+    return mode === "high"
+        ? name
+        : name.replace(/\.[^.]+$/, "") + ".webp";
 }
 
-const MAX_CONCURRENT = 4;
-const imageQueue = [];
-let activeDownloads = 0;
+/* Header preferences */
 
-function processQueue() {
-    while (
-        activeDownloads < MAX_CONCURRENT &&
-        imageQueue.length > 0
-    ) {
-        const img = imageQueue.shift();
+const preferences = element("div", "preferences");
 
-        if (!img.isConnected) continue;
+const qualityLabel = element("label", "preference");
+const qualityText = element("span");
+const qualitySelect = element("select");
 
-        activeDownloads++;
+qualitySelect.add(new Option("", "low"));
+qualitySelect.add(new Option("", "high"));
+qualitySelect.value = quality;
 
-        const card = img.parentElement;
-        card.classList.add("loading");
+qualityLabel.append(qualityText, qualitySelect);
 
-        async function finish(success) {
-            if (success) {
-                try {
-                    await img.decode();
-                } catch (_) {}
-            }
+const languageLabel = element("label", "preference");
+const languageText = element("span");
+const languageSelect = element("select");
 
-            card.classList.remove("loading");
+languageSelect.add(new Option("English", "en"));
+languageSelect.add(new Option("فارسی", "fa"));
+languageSelect.value = language;
 
-            if (success) {
-                img.classList.add("loaded");
-            } else {
-                card.classList.add("failed");
-                img.style.opacity = "1";
-                img.alt = "Image unavailable";
-            }
+languageLabel.append(languageText, languageSelect);
+preferences.append(qualityLabel, languageLabel);
 
-            activeDownloads--;
-            processQueue();
-        }
+const hint = element("div");
+hint.id = "quality-hint";
 
-        img.onload = () => finish(true);
-        img.onerror = () => finish(false);
+document.querySelector("header").append(preferences, hint);
 
-        img.src = img.dataset.src;
-    }
-}
+qualitySelect.onchange = () => {
+    quality = qualitySelect.value;
+    remember("photoQuality", quality);
+    updateInterface();
+};
 
-const imageObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
+languageSelect.onchange = () => {
+    language = languageSelect.value;
+    remember("photoLanguage", language);
+    updateInterface();
+};
 
-        const img = entry.target;
-        imageObserver.unobserve(img);
-        imageQueue.push(img);
-    }
-
-    processQueue();
-}, {
-    rootMargin: "200px",
-    threshold: 0.01
-});
+/* Lightweight lazy image loading */
 
 function makeImage(path) {
-    const img = document.createElement("img");
+    const img = element("img");
 
+    img.loading = "lazy";
     img.decoding = "async";
-    img.dataset.src = rawUrl(path);
     img.alt = fileName(path);
 
-    imageObserver.observe(img);
+    img.onload = () => img.classList.add("loaded");
 
+    img.onerror = () => {
+        img.classList.add("loaded");
+        img.alt = t("unavailable");
+        img.parentElement?.classList.add("failed");
+    };
+
+    img.src = imageUrl(path);
     return img;
 }
 
-function showAlbums() {
+/* Download buttons */
+
+function downloadButton(paths, name, isAlbum) {
+    const button = element("button", "download-icon");
+
+    button.title = t(isAlbum ? "downloadAlbum" : "downloadPhoto");
+    button.setAttribute("aria-label", button.title);
+
+    button.innerHTML = `
+        <svg viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M4 16v4h16v-4"/>
+        </svg>`;
+
+    button.onclick = () => openDownload(paths, name, isAlbum);
+    return button;
+}
+
+/* Album homepage */
+
+function showAlbums(resetScroll = true) {
     currentAlbum = null;
     currentPage = 0;
 
     main.replaceChildren();
 
     meta.textContent =
-        `${totalPhotos.toLocaleString()} photos across ${albums.size} albums`;
+        `${number(totalPhotos)} ${t("photos")} - ` +
+        `${number(albums.size)} ${t("albums")}`;
 
-    const grid = makeElement("div", "grid");
+    const grid = element("div", "grid");
 
-    const sortedAlbums = [...albums.entries()].sort(
+    const sorted = [...albums.entries()].sort(
         (a, b) => a[0].localeCompare(b[0], undefined, {
             numeric: true,
             sensitivity: "base"
         })
     );
 
-    for (const [folder, photos] of sortedAlbums) {
-        const card = makeElement("button", "album");
+    for (const [folder, photos] of sorted) {
+        const wrapper = element("div", "album-wrapper");
+        const card = element("button", "album");
 
-        // First photograph becomes the album cover.
         card.appendChild(makeImage(photos[0]));
 
-        const info = makeElement("div", "album-info");
+        const info = element("div", "album-info");
 
-        info.appendChild(
-            makeElement("div", "album-name", albumName(folder))
-        );
+        const name = element("div", "album-name", albumName(folder));
+        name.dir = "auto";
 
-        info.appendChild(
-            makeElement("div", "album-count", `${photos.length} photos`)
+        info.append(
+            name,
+            element("div", "album-count",
+                `${number(photos.length)} ${t("photos")}`)
         );
 
         card.appendChild(info);
@@ -500,135 +801,156 @@ function showAlbums() {
             location.hash = encodeURIComponent(folder);
         };
 
-        grid.appendChild(card);
+        wrapper.append(
+            card,
+            downloadButton(photos, albumName(folder), true)
+        );
+
+        grid.appendChild(wrapper);
     }
 
     main.appendChild(grid);
-    window.scrollTo(0, 0);
+
+    if (truncated) {
+        main.appendChild(element("div", "status", t("incomplete")));
+    }
+
+    if (resetScroll) window.scrollTo(0, 0);
 }
 
-function showAlbum(folder, page = 0) {
+/* Individual albums */
+
+function showAlbum(folder, page = 0, resetScroll = true) {
     if (!albums.has(folder)) {
         showAlbums();
         return;
     }
 
     currentAlbum = folder;
-    currentPage = page;
 
     const photos = albums.get(folder);
     const totalPages = Math.ceil(photos.length / PAGE_SIZE);
 
-    const start = page * PAGE_SIZE;
+    currentPage = Math.max(0, Math.min(page, totalPages - 1));
+
+    const start = currentPage * PAGE_SIZE;
     const end = Math.min(start + PAGE_SIZE, photos.length);
 
     main.replaceChildren();
 
     meta.textContent =
-        `${albumName(folder)} - ${photos.length} photos`;
+        `${albumName(folder)} - ${number(photos.length)} ${t("photos")}`;
 
-    const toolbar = makeElement("div", "toolbar");
+    const toolbar = element("div", "toolbar");
 
-    const back = makeElement(
-        "button", "control", "← All albums"
-    );
+    const back = element("button", "control", t("back"));
 
     back.onclick = () => {
         location.hash = "";
     };
 
-    toolbar.appendChild(back);
+    const downloadAll = element(
+        "button", "control", t("downloadAlbum")
+    );
 
-    toolbar.appendChild(
-        makeElement("span", "", `Showing ${start + 1}-${end} of ${photos.length}`)
+    downloadAll.onclick = () => {
+        openDownload(photos, albumName(folder), true);
+    };
+
+    toolbar.append(
+        back,
+        element("span", "",
+            `${t("showing")} ${number(start + 1)}-${number(end)} ` +
+            `${t("of")} ${number(photos.length)}`),
+        downloadAll
     );
 
     main.appendChild(toolbar);
 
-    const grid = makeElement("div", "grid");
+    const grid = element("div", "grid");
 
     for (let i = start; i < end; i++) {
         const path = photos[i];
-        const tile = makeElement("button", "photo");
 
-        tile.appendChild(makeImage(path));
+        const wrapper = element("div", "photo-wrapper");
+        const tile = element("button", "photo");
 
-        tile.appendChild(
-            makeElement("span", "filename", fileName(path))
+        tile.append(
+            makeImage(path),
+            element("span", "filename", fileName(path))
         );
 
         tile.onclick = () => openPhoto(i);
 
-        grid.appendChild(tile);
+        wrapper.append(
+            tile,
+            downloadButton([path], fileName(path), false)
+        );
+
+        grid.appendChild(wrapper);
     }
 
     main.appendChild(grid);
 
     if (totalPages > 1) {
-        const pagination = makeElement("div", "pagination");
+        const pagination = element("div", "pagination");
 
-        const previous = makeElement(
-            "button", "control", "← Previous"
-        );
+        const previous = element("button", "control", t("previous"));
+        const next = element("button", "control", t("next"));
 
-        previous.disabled = page === 0;
-        previous.onclick = () => showAlbum(folder, page - 1);
+        previous.disabled = currentPage === 0;
+        next.disabled = currentPage >= totalPages - 1;
 
-        const next = makeElement(
-            "button", "control", "Next →"
-        );
-
-        next.disabled = page >= totalPages - 1;
-        next.onclick = () => showAlbum(folder, page + 1);
+        previous.onclick = () => showAlbum(folder, currentPage - 1);
+        next.onclick = () => showAlbum(folder, currentPage + 1);
 
         pagination.append(
             previous,
-            makeElement("span", "", `${page + 1} / ${totalPages}`),
+            element("span", "",
+                `${number(currentPage + 1)} / ${number(totalPages)}`),
             next
         );
 
         main.appendChild(pagination);
     }
 
-    window.scrollTo(0, 0);
+    if (resetScroll) window.scrollTo(0, 0);
 }
+
+/* Fullscreen photo viewer */
+
+const viewerDownload = element("button", "control");
+
+viewerDownload.onclick = () => {
+    const photos = albums.get(currentAlbum);
+    if (!photos) return;
+
+    const path = photos[currentPhoto];
+    openDownload([path], fileName(path), false);
+};
+
+document.querySelector(".lightbox-bar")
+    .insertBefore(viewerDownload, document.getElementById("close"));
 
 function openPhoto(index) {
     const photos = albums.get(currentAlbum);
-
-    if (!photos || !photos.length) return;
+    if (!photos?.length) return;
 
     currentPhoto = (index + photos.length) % photos.length;
 
     const path = photos[currentPhoto];
-
-        const requestedUrl = rawUrl(path);
+    const requestedUrl = imageUrl(path);
 
     fullImage.style.opacity = "0";
+    fullImage.alt = fileName(path);
 
-    fullImage.onload = async () => {
-        try {
-            await fullImage.decode();
-        } catch (_) {}
-
-        if (fullImage.src === requestedUrl &&
-            lightbox.classList.contains("open")) {
-            fullImage.style.opacity = "1";
-
-            // Preload the next photograph.
-            if (photos.length > 1) {
-                const nextIndex =
-                    (currentPhoto + 1) % photos.length;
-
-                const preload = new Image();
-                preload.fetchPriority = "low";
-                preload.src = rawUrl(photos[nextIndex]);
-            }
-        }
+    fullImage.onload = () => {
+        fullImage.style.opacity = "1";
     };
 
     fullImage.onerror = () => {
         fullImage.style.opacity = "1";
+        fullImage.alt = t("unavailable");
     };
 
     fullImage.src = requestedUrl;
@@ -637,7 +959,7 @@ function openPhoto(index) {
     document.getElementById("image-name").textContent = fileName(path);
 
     document.getElementById("counter").textContent =
-        `${currentPhoto + 1} / ${photos.length}`;
+        `${number(currentPhoto + 1)} / ${number(photos.length)}`;
 
     lightbox.classList.add("open");
     lightbox.setAttribute("aria-hidden", "false");
@@ -652,15 +974,19 @@ function closePhoto() {
 }
 
 document.getElementById("close").onclick = closePhoto;
-document.getElementById("prev").onclick = () => openPhoto(currentPhoto - 1);
-document.getElementById("next").onclick = () => openPhoto(currentPhoto + 1);
+
+document.getElementById("prev").onclick =
+    () => openPhoto(currentPhoto - 1);
+
+document.getElementById("next").onclick =
+    () => openPhoto(currentPhoto + 1);
 
 lightbox.onclick = event => {
     if (event.target === lightbox) closePhoto();
 };
 
 document.addEventListener("keydown", event => {
-    if (!lightbox.classList.contains("open")) return;
+    if (dialog.open || !lightbox.classList.contains("open")) return;
 
     if (event.key === "Escape") closePhoto();
     if (event.key === "ArrowLeft") openPhoto(currentPhoto - 1);
@@ -681,12 +1007,322 @@ lightbox.addEventListener("touchend", event => {
     }
 }, { passive: true });
 
+/* Download quality dialog */
+
+const dialog = element("dialog");
+dialog.id = "download-dialog";
+
+const dialogTitle = element("h2");
+const dialogName = element("div");
+
+const highButton = element("button", "download-choice");
+const lowButton = element("button", "download-choice");
+
+const progress = element("progress");
+progress.id = "download-progress";
+progress.max = 100;
+progress.hidden = true;
+
+const status = element("p");
+status.id = "download-status";
+status.setAttribute("aria-live", "polite");
+
+const cancel = element("button", "control");
+
+dialog.append(
+    dialogTitle,
+    dialogName,
+    highButton,
+    lowButton,
+    progress,
+    status,
+    cancel
+);
+
+document.body.appendChild(dialog);
+
+let downloadController = null;
+
+cancel.onclick = () => {
+    if (downloadBusy) {
+        downloadController?.abort();
+    } else {
+        dialog.close();
+    }
+};
+
+dialog.addEventListener("cancel", event => {
+    if (downloadBusy) {
+        event.preventDefault();
+        downloadController?.abort();
+    }
+});
+
+highButton.onclick = () => startDownload("high");
+lowButton.onclick = () => startDownload("low");
+
+function translateDialog() {
+    dialogTitle.textContent =
+        t(downloadIsAlbum ? "downloadAlbum" : "downloadPhoto");
+
+    highButton.replaceChildren(
+        element("strong", "", t("high")),
+        element("small", "", t("highDesc"))
+    );
+
+    lowButton.replaceChildren(
+        element("strong", "", t("low")),
+        element("small", "", t("lowDesc"))
+    );
+
+    cancel.textContent = t("cancel");
+}
+
+function openDownload(paths, name, isAlbum) {
+    downloadPaths = [...paths];
+    downloadName = name;
+    downloadIsAlbum = isAlbum;
+
+    dialogName.textContent = name;
+    dialogName.dir = "auto";
+
+    status.textContent = "";
+    progress.hidden = true;
+    progress.value = 0;
+
+    translateDialog();
+
+    if (!dialog.open) dialog.showModal();
+}
+
+let zipLibrary = null;
+
+function loadZipLibrary() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+
+    if (!zipLibrary) {
+        zipLibrary = new Promise((resolve, reject) => {
+            const script = element("script");
+
+            script.src =
+                "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+
+            script.onload = () => resolve(window.JSZip);
+
+            script.onerror = () => {
+                zipLibrary = null;
+                script.remove();
+                reject(new Error("ZIP library unavailable"));
+            };
+
+            document.head.appendChild(script);
+        });
+    }
+
+    return zipLibrary;
+}
+
+function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = element("a");
+
+    link.href = url;
+    link.download = name;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function fetchPhoto(path, mode, signal) {
+    const response = await fetch(imageUrl(path, mode), { signal });
+
+    if (!response.ok) {
+        throw new Error(
+            `${fileName(path)} - HTTP ${response.status}`
+        );
+    }
+
+    return response.blob();
+}
+
+async function startDownload(mode) {
+    if (downloadBusy) return;
+
+    const estimatedBytes = downloadPaths.reduce(
+        (sum, path) => sum + (originalSizes.get(path) || 0), 0
+    );
+
+    if (
+        downloadIsAlbum &&
+        mode === "high" &&
+        estimatedBytes > 250 * 1024 * 1024
+    ) {
+        if (!window.confirm(t("large"))) return;
+    }
+
+    downloadBusy = true;
+    downloadController = new AbortController();
+
+    const signal = downloadController.signal;
+
+    highButton.disabled = true;
+    lowButton.disabled = true;
+
+    progress.hidden = false;
+    progress.value = 0;
+
+    status.textContent = t("preparing");
+
+    try {
+        if (!downloadIsAlbum) {
+            const path = downloadPaths[0];
+            const blob = await fetchPhoto(path, mode, signal);
+
+            if (signal.aborted) throw new Error("Cancelled");
+
+            saveBlob(blob, downloadFileName(path, mode));
+
+        } else {
+            const JSZip = await loadZipLibrary();
+            const zip = new JSZip();
+
+            // Sequential downloads avoid saturating the connection.
+            for (let i = 0; i < downloadPaths.length; i++) {
+                if (signal.aborted) throw new Error("Cancelled");
+
+                const path = downloadPaths[i];
+
+                status.textContent =
+                    `${t("downloading")} ${number(i + 1)} / ` +
+                    `${number(downloadPaths.length)}`;
+
+                const blob = await fetchPhoto(path, mode, signal);
+
+                zip.file(downloadFileName(path, mode), blob);
+
+                progress.value =
+                    ((i + 1) / downloadPaths.length) * 90;
+            }
+
+            status.textContent = t("packing");
+
+            const archive = await zip.generateAsync({
+                type: "blob",
+                compression: "STORE",
+                streamFiles: true
+            }, metadata => {
+                progress.value = 90 + metadata.percent / 10;
+            });
+
+            if (signal.aborted) throw new Error("Cancelled");
+
+            const safeName = downloadName.replace(/[\\/:*?"<>|]/g, "_");
+
+            saveBlob(archive, `${safeName}_${mode}_quality.zip`);
+        }
+
+        progress.value = 100;
+        status.textContent = t("completed");
+
+    } catch (error) {
+        status.textContent = signal.aborted
+            ? t("cancel")
+            : `${t("failed")} (${error.message})`;
+
+    } finally {
+        downloadBusy = false;
+        downloadController = null;
+
+        highButton.disabled = false;
+        lowButton.disabled = false;
+        cancel.textContent = t("close");
+    }
+}
+
+/* Immediate language and quality changes */
+
+function updateInterface() {
+    const scrollPosition = window.scrollY;
+    const viewerOpen = lightbox.classList.contains("open");
+
+    document.documentElement.lang = language;
+    document.documentElement.dir =
+        language === "fa" ? "rtl" : "ltr";
+
+    document.title = t("title");
+    document.querySelector("header h1").textContent = t("title");
+
+    qualityText.textContent = t("quality");
+    languageText.textContent = t("language");
+
+    qualitySelect.options[0].textContent = t("low");
+    qualitySelect.options[1].textContent = t("high");
+
+    hint.textContent =
+        t(quality === "high" ? "highHint" : "lowHint");
+
+    viewerDownload.textContent = t("download");
+
+    document.getElementById("original").textContent =
+        t("original") + " ↗";
+
+    document.getElementById("close")
+        .setAttribute("aria-label", t("close"));
+
+    document.getElementById("prev")
+        .setAttribute("aria-label", t("previous"));
+
+    document.getElementById("next")
+        .setAttribute("aria-label", t("next"));
+
+    translateDialog();
+
+    if (!ready) {
+        meta.textContent = "";
+        main.replaceChildren(element("div", "status",
+            t(loadError ? "failed" : "loading")));
+        return;
+    }
+
+    if (!totalPhotos) {
+        meta.textContent = t("noPhotos");
+        main.replaceChildren();
+        return;
+    }
+
+    if (currentAlbum !== null) {
+        showAlbum(currentAlbum, currentPage, false);
+    } else {
+        showAlbums(false);
+    }
+
+    window.scrollTo(0, scrollPosition);
+
+    if (viewerOpen) openPhoto(currentPhoto);
+}
+
+/* Navigation and automatic photo discovery */
+
 function navigate() {
+    if (!ready) return;
+
     closePhoto();
 
-    if (location.hash.length > 1) {
-        showAlbum(decodeURIComponent(location.hash.slice(1)));
-    } else {
+    if (!totalPhotos) {
+        updateInterface();
+        return;
+    }
+
+    try {
+        if (location.hash.length > 1) {
+            showAlbum(decodeURIComponent(location.hash.slice(1)));
+        } else {
+            showAlbums();
+        }
+    } catch (_) {
         showAlbums();
     }
 }
@@ -695,71 +1331,64 @@ window.addEventListener("hashchange", navigate);
 
 async function loadPhotos() {
     try {
-        const api = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+        const api =
+            `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
 
         const response = await fetch(api);
 
         if (!response.ok) {
-            throw new Error(`GitHub API error: ${response.status}`);
+            throw new Error(`HTTP ${response.status}`);
         }
 
         const data = await response.json();
 
-        const photos = data.tree
+        truncated = Boolean(data.truncated);
+
+        const photos = (data.tree || [])
             .filter(item =>
                 item.type === "blob" &&
                 item.path.startsWith("images/") &&
                 IMAGE_EXTS.test(item.path)
             )
-            .map(item => item.path)
-            .sort((a, b) => a.localeCompare(b, undefined, {
-                numeric: true,
-                sensitivity: "base"
-            }));
+            .sort((a, b) =>
+                a.path.localeCompare(b.path, undefined, {
+                    numeric: true,
+                    sensitivity: "base"
+                })
+            );
 
         albums.clear();
+        originalSizes.clear();
+
         totalPhotos = photos.length;
 
-        for (const path of photos) {
+        for (const item of photos) {
+            const path = item.path;
             const folder = path.substring(0, path.lastIndexOf("/"));
 
-            if (!albums.has(folder)) {
-                albums.set(folder, []);
-            }
+            originalSizes.set(path, item.size || 0);
+
+            if (!albums.has(folder)) albums.set(folder, []);
 
             albums.get(folder).push(path);
         }
 
-        if (photos.length === 0) {
-            meta.textContent = "No photos yet";
-            main.replaceChildren(
-                makeElement("div", "status", "Upload photos and refresh this page.")
-            );
-            return;
-        }
-
+        ready = true;
+        updateInterface();
         navigate();
 
-        if (data.truncated) {
-            main.appendChild(
-                makeElement("div", "status",
-                    "GitHub returned an incomplete photo list.")
-            );
-        }
-
     } catch (error) {
-        meta.textContent = "Unable to load albums";
-
-        main.replaceChildren(
-            makeElement("div", "status",
-                `${error.message}. Please refresh the page later.`)
-        );
+        loadError = true;
+        updateInterface();
+        console.error(error);
     }
 }
 
+updateInterface();
 loadPhotos();
 </script>
 
 </body>
 </html>
+
 
