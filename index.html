@@ -260,7 +260,56 @@ button {
         font-size: 14px;
     }
 }
+
+.album img, .photo img {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.album img.loaded, .photo img.loaded {
+    opacity: 1;
+}
+
+.album, .photo {
+    background: #1a1c22;
+}
+
+.album.loading, .photo.loading {
+    background: linear-gradient(
+        110deg,
+        #1a1c22 25%,
+        #292c35 50%,
+        #1a1c22 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.album.failed, .photo.failed {
+    background: #252832;
+}
+
+#full-image {
+    transition: opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .album, .photo, .album img,
+    .photo img, #full-image {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
 </style>
+<link rel="dns-prefetch" href="//raw.githubusercontent.com">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="preconnect" href="https://api.github.com" crossorigin>
 </head>
 
 <body>
@@ -338,12 +387,76 @@ function makeElement(tag, className, text) {
     return el;
 }
 
+const MAX_CONCURRENT = 4;
+const imageQueue = [];
+let activeDownloads = 0;
+
+function processQueue() {
+    while (
+        activeDownloads < MAX_CONCURRENT &&
+        imageQueue.length > 0
+    ) {
+        const img = imageQueue.shift();
+
+        if (!img.isConnected) continue;
+
+        activeDownloads++;
+
+        const card = img.parentElement;
+        card.classList.add("loading");
+
+        async function finish(success) {
+            if (success) {
+                try {
+                    await img.decode();
+                } catch (_) {}
+            }
+
+            card.classList.remove("loading");
+
+            if (success) {
+                img.classList.add("loaded");
+            } else {
+                card.classList.add("failed");
+                img.style.opacity = "1";
+                img.alt = "Image unavailable";
+            }
+
+            activeDownloads--;
+            processQueue();
+        }
+
+        img.onload = () => finish(true);
+        img.onerror = () => finish(false);
+
+        img.src = img.dataset.src;
+    }
+}
+
+const imageObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+
+        const img = entry.target;
+        imageObserver.unobserve(img);
+        imageQueue.push(img);
+    }
+
+    processQueue();
+}, {
+    rootMargin: "200px",
+    threshold: 0.01
+});
+
 function makeImage(path) {
     const img = document.createElement("img");
-    img.loading = "lazy";
+
     img.decoding = "async";
-    img.src = rawUrl(path);
+    img.dataset.src = rawUrl(path);
     img.alt = fileName(path);
+
+    imageObserver.observe(img);
+
     return img;
 }
 
@@ -489,7 +602,36 @@ function openPhoto(index) {
 
     const path = photos[currentPhoto];
 
-    fullImage.src = rawUrl(path);
+        const requestedUrl = rawUrl(path);
+
+    fullImage.style.opacity = "0";
+
+    fullImage.onload = async () => {
+        try {
+            await fullImage.decode();
+        } catch (_) {}
+
+        if (fullImage.src === requestedUrl &&
+            lightbox.classList.contains("open")) {
+            fullImage.style.opacity = "1";
+
+            // Preload the next photograph.
+            if (photos.length > 1) {
+                const nextIndex =
+                    (currentPhoto + 1) % photos.length;
+
+                const preload = new Image();
+                preload.fetchPriority = "low";
+                preload.src = rawUrl(photos[nextIndex]);
+            }
+        }
+    };
+
+    fullImage.onerror = () => {
+        fullImage.style.opacity = "1";
+    };
+
+    fullImage.src = requestedUrl;
 
     document.getElementById("original").href = rawUrl(path);
     document.getElementById("image-name").textContent = fileName(path);
@@ -620,3 +762,4 @@ loadPhotos();
 
 </body>
 </html>
+
