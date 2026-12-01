@@ -8,26 +8,37 @@
 <style>
 :root {
     color-scheme: dark;
+    --bg: #0e0f12;
+    --card: #1a1c22;
+    --card-2: #24262d;
+    --border: #343640;
+    --text: #e8e8ea;
+    --muted: #9a9da7;
+    --accent: #ead2bf;
+    --hero-height: 520px;
 }
 
 * {
     box-sizing: border-box;
 }
 
-body {
+html, body {
     margin: 0;
-    background: #0e0f12;
-    color: #e8e8ea;
-    font-family: -apple-system, BlinkMacSystemFont,
-        "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+    overflow-x: hidden;
 }
 
 header {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 30;
     text-align: center;
-    padding: 22px 16px;
+    padding: 18px 16px 16px;
     background: rgba(14,15,18,.92);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid #292b32;
@@ -47,66 +58,20 @@ h1 {
 main {
     max-width: 1500px;
     margin: auto;
-    padding: 24px 18px;
+    padding: 24px 18px 40px;
 }
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-}
-
-.album {
-    padding: 0;
-    border: 1px solid #292b32;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #1a1c22;
-    cursor: pointer;
-    text-align: left;
-    transition: transform .18s, box-shadow .18s;
-}
-
-.album:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px #0006;
-}
-
-.album img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4/3;
-    object-fit: cover;
-    background: #24262d;
-}
-
-.album-info {
-    padding: 14px;
-}
-
-.album-name {
-    font-size: 16px;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-.album-count {
-    font-size: 13px;
-    color: #9699a2;
-    margin-top: 5px;
-}
-
-button {
+button, select {
     font: inherit;
     color: inherit;
-    cursor: pointer;
 }
 
 .control {
-    background: #24262d;
-    border: 1px solid #343640;
-    border-radius: 9px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
     padding: 10px 16px;
+    cursor: pointer;
 }
 
 .control:hover {
@@ -114,200 +79,9 @@ button {
 }
 
 .control:disabled {
-    opacity: .35;
+    opacity: .4;
     cursor: default;
 }
-
-.toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 22px;
-}
-
-.photo {
-    padding: 0;
-    border: none;
-    position: relative;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #1a1c22;
-    aspect-ratio: 1/1;
-}
-
-.photo img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-}
-
-.filename {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 20px 8px 8px;
-    font-size: 12px;
-    background: linear-gradient(transparent, #000b);
-}
-
-.pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    padding: 30px 0;
-}
-
-.status {
-    text-align: center;
-    padding: 60px 15px;
-    color: #9699a2;
-    line-height: 1.7;
-}
-
-#lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: #000f;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    touch-action: none;
-}
-
-#lightbox.open {
-    display: flex;
-}
-
-#full-image {
-    max-width: 92vw;
-    max-height: 84vh;
-    object-fit: contain;
-}
-
-.lightbox-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    padding: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #0009;
-    gap: 10px;
-}
-
-.lightbox-bar a {
-    color: #8ab4ff;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-.nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
-    border-radius: 10px;
-    background: #0008;
-    font-size: 38px;
-    padding: 8px 14px;
-}
-
-#prev {
-    left: 8px;
-}
-
-#next {
-    right: 8px;
-}
-
-#close {
-    background: none;
-    border: none;
-    font-size: 30px;
-}
-
-#counter {
-    position: absolute;
-    bottom: 20px;
-    text-align: center;
-    color: #ccc;
-    font-size: 14px;
-}
-
-@media (max-width: 600px) {
-    main {
-        padding: 14px 10px;
-    }
-
-    .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .album-info {
-        padding: 10px;
-    }
-
-    .album-name {
-        font-size: 14px;
-    }
-}
-
-.album img, .photo img {
-    opacity: 0;
-    transition: opacity 0.25s ease;
-}
-
-.album img.loaded, .photo img.loaded {
-    opacity: 1;
-}
-
-.album, .photo {
-    background: #1a1c22;
-}
-
-.album.loading, .photo.loading {
-    background: linear-gradient(
-        110deg,
-        #1a1c22 25%,
-        #292c35 50%,
-        #1a1c22 75%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s linear infinite;
-}
-
-@keyframes shimmer {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
-}
-
-.album.failed, .photo.failed {
-    background: #252832;
-}
-
-#full-image {
-    transition: opacity 0.2s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .album, .photo, .album img,
-    .photo img, #full-image {
-        animation: none !important;
-        transition: none !important;
-    }
-}
-
-
-/* Quality, language and download controls */
 
 .preferences {
     display: flex;
@@ -326,19 +100,221 @@ button {
 }
 
 .preferences select {
-    background: #24262d;
-    color: #e8e8ea;
-    border: 1px solid #343640;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 9px;
     padding: 9px 12px;
-    font: inherit;
     cursor: pointer;
 }
 
 #quality-hint {
-    color: #9699a2;
+    color: var(--muted);
     font-size: 12px;
     margin-top: 9px;
+}
+
+/* HERO */
+.hero {
+    margin-bottom: 30px;
+}
+
+.hero-shell {
+    position: relative;
+    min-height: var(--hero-height);
+    border-radius: 26px;
+    overflow: hidden;
+    border: 1px solid #2d3038;
+    background:
+        radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 35%),
+        linear-gradient(180deg, rgba(57,68,96,.75), rgba(23,27,36,.92));
+    box-shadow: 0 20px 70px rgba(0,0,0,.35);
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(8,10,14,.78) 0%, rgba(8,10,14,.52) 26%, rgba(8,10,14,.20) 48%, rgba(8,10,14,.12) 100%);
+    z-index: 4;
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 6;
+    width: min(430px, 100%);
+    padding: 44px 34px 34px;
+}
+
+.hero-kicker {
+    color: #d8ddd9;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.hero-title {
+    margin: 0;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: .95;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+}
+
+.hero-subtitle {
+    margin-top: 14px;
+    color: #d5d7dc;
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 360px;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 26px;
+}
+
+.hero-stat {
+    display: grid;
+    gap: 2px;
+}
+
+.hero-stat strong {
+    font-size: 20px;
+}
+
+.hero-stat span {
+    font-size: 12px;
+    color: #c3c6ce;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.hero-primary {
+    background: var(--accent);
+    color: #202226;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 22px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hero-secondary {
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.22);
+    color: white;
+    border-radius: 999px;
+    padding: 14px 22px;
+    cursor: pointer;
+}
+
+.hero-wall {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hero-wall-fade-top,
+.hero-wall-fade-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.hero-wall-fade-top {
+    top: 0;
+    height: 80px;
+    background: linear-gradient(180deg, rgba(14,15,18,.30), transparent);
+}
+
+.hero-wall-fade-bottom {
+    bottom: 0;
+    height: 90px;
+    background: linear-gradient(180deg, transparent, rgba(14,15,18,.45));
+}
+
+.hero-track {
+    position: absolute;
+    top: -40px;
+    bottom: -40px;
+    width: 18%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    opacity: .97;
+}
+
+.hero-track:nth-child(1) { left: 34%; animation: flowDownA 28s linear infinite; }
+.hero-track:nth-child(2) { left: 49%; animation: flowDownB 34s linear infinite; }
+.hero-track:nth-child(3) { left: 64%; animation: flowDownC 25s linear infinite; }
+.hero-track:nth-child(4) { left: 79%; animation: flowDownD 31s linear infinite; }
+
+.hero-tile {
+    position: relative;
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14);
+    background: #21242b;
+    box-shadow: 0 12px 28px rgba(0,0,0,.28);
+}
+
+.hero-tile.small { aspect-ratio: 1 / 1; }
+.hero-tile.medium { aspect-ratio: 4 / 3; }
+.hero-tile.tall { aspect-ratio: 4 / 5; }
+.hero-tile.wide { aspect-ratio: 16 / 10; }
+
+.hero-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+.hero-tile img.loaded {
+    opacity: 1;
+}
+
+@keyframes flowDownA {
+    from { transform: translateY(-34%); }
+    to   { transform: translateY(34%); }
+}
+
+@keyframes flowDownB {
+    from { transform: translateY(-40%); }
+    to   { transform: translateY(28%); }
+}
+
+@keyframes flowDownC {
+    from { transform: translateY(-30%); }
+    to   { transform: translateY(36%); }
+}
+
+@keyframes flowDownD {
+    from { transform: translateY(-38%); }
+    to   { transform: translateY(30%); }
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
 }
 
 .album-wrapper, .photo-wrapper {
@@ -346,10 +322,72 @@ button {
     min-width: 0;
 }
 
-.album-wrapper > .album,
-.photo-wrapper > .photo {
+.album, .photo {
     display: block;
     width: 100%;
+    padding: 0;
+    border: 1px solid #292b32;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card);
+    text-align: left;
+    cursor: pointer;
+}
+
+.album {
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.album:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.38);
+}
+
+.album img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    background: #24262d;
+}
+
+.photo {
+    border: none;
+    aspect-ratio: 1 / 1;
+    position: relative;
+}
+
+.photo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.album-info {
+    padding: 14px;
+}
+
+.album-name {
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.album-count {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.filename {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 8px 8px;
+    font-size: 12px;
+    background: linear-gradient(transparent, rgba(0,0,0,.7));
 }
 
 .download-icon {
@@ -357,13 +395,14 @@ button {
     top: 8px;
     inset-inline-end: 8px;
     z-index: 2;
-    border: 1px solid #ffffff30;
+    border: 1px solid rgba(255,255,255,.18);
     border-radius: 10px;
-    background: #101114df;
+    background: rgba(16,17,20,.88);
     color: white;
     padding: 9px;
     display: grid;
     place-items: center;
+    cursor: pointer;
 }
 
 .download-icon:hover {
@@ -375,23 +414,132 @@ button {
     height: 19px;
 }
 
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 30px 0;
+}
+
+.status {
+    text-align: center;
+    padding: 60px 15px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* loading */
 .album img, .photo img {
     opacity: 0;
-    transition: opacity .2s ease;
+    transition: opacity 0.25s ease;
 }
 
 .album img.loaded, .photo img.loaded {
     opacity: 1;
 }
 
-.album.loading, .photo.loading {
-    animation: none;
+.album.loading, .photo.loading, .hero-tile.loading {
+    background: linear-gradient(
+        110deg,
+        #1a1c22 25%,
+        #292c35 50%,
+        #1a1c22 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+/* lightbox */
+#lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.96);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    touch-action: none;
+}
+
+#lightbox.open {
+    display: flex;
+}
+
+#full-image {
+    max-width: 92vw;
+    max-height: 84vh;
+    object-fit: contain;
+    transition: opacity .2s ease;
 }
 
 .lightbox-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
+    background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0));
+    gap: 10px;
 }
 
+.lightbox-bar a {
+    color: #8ab4ff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 10px;
+    background: rgba(0,0,0,.55);
+    font-size: 38px;
+    padding: 8px 14px;
+    cursor: pointer;
+    color: white;
+}
+
+#prev { left: 8px; }
+#next { right: 8px; }
+
+#close {
+    background: none;
+    border: none;
+    font-size: 30px;
+    color: white;
+    cursor: pointer;
+}
+
+#counter {
+    position: absolute;
+    bottom: 20px;
+    text-align: center;
+    color: #ccc;
+    font-size: 14px;
+}
+
+/* dialog */
 #download-dialog {
     width: min(440px, 92vw);
     background: #1a1c22;
@@ -399,11 +547,11 @@ button {
     border: 1px solid #393c46;
     border-radius: 18px;
     padding: 24px;
-    box-shadow: 0 20px 80px #0008;
+    box-shadow: 0 20px 80px rgba(0,0,0,.5);
 }
 
 #download-dialog::backdrop {
-    background: #000a;
+    background: rgba(0,0,0,.65);
 }
 
 #download-dialog h2 {
@@ -418,7 +566,9 @@ button {
     border-radius: 12px;
     text-align: start;
     background: #24262d;
+    color: inherit;
     border: 1px solid #393c46;
+    cursor: pointer;
 }
 
 .download-choice:hover {
@@ -447,30 +597,98 @@ button {
     text-align: right;
 }
 
-@media (max-width: 600px) {
-    .preferences {
+@media (max-width: 1100px) {
+    .hero-shell {
+        min-height: 700px;
+    }
+
+    .hero-content {
+        width: 100%;
+        max-width: 100%;
+        padding-bottom: 24px;
+    }
+
+    .hero-overlay {
+        background:
+            linear-gradient(180deg, rgba(8,10,14,.76) 0%, rgba(8,10,14,.52) 42%, rgba(8,10,14,.22) 100%);
+    }
+
+    .hero-track:nth-child(1) { left: 3%; width: 22%; }
+    .hero-track:nth-child(2) { left: 27%; width: 22%; }
+    .hero-track:nth-child(3) { left: 51%; width: 22%; }
+    .hero-track:nth-child(4) { left: 75%; width: 22%; }
+}
+
+@media (max-width: 700px) {
+    :root {
+        --hero-height: 620px;
+    }
+
+    header {
+        padding-top: 16px;
+    }
+
+    main {
+        padding: 14px 10px 30px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .album-info {
+        padding: 10px;
+    }
+
+    .album-name {
+        font-size: 14px;
+    }
+
+    .hero-content {
+        padding: 24px 18px 18px;
+    }
+
+    .hero-title {
+        font-size: 42px;
+    }
+
+    .hero-subtitle {
+        font-size: 14px;
+        max-width: 300px;
+    }
+
+    .hero-stats {
+        gap: 12px;
+    }
+
+    .hero-actions {
         gap: 8px;
     }
 
-    .preferences select {
-        padding: 8px;
+    .hero-primary, .hero-secondary {
+        padding: 12px 16px;
+        font-size: 14px;
     }
 
-    .download-icon {
-        padding: 7px;
-    }
-
-    .lightbox-bar {
-        font-size: 12px;
-    }
+    .hero-track:nth-child(1) { left: 3%; width: 28%; }
+    .hero-track:nth-child(2) { left: 25%; width: 28%; }
+    .hero-track:nth-child(3) { left: 47%; width: 28%; }
+    .hero-track:nth-child(4) { left: 69%; width: 28%; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
 </style>
+
 <link rel="dns-prefetch" href="//raw.githubusercontent.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 <link rel="preconnect" href="https://api.github.com" crossorigin>
 </head>
-
 <body>
 
 <header>
@@ -484,23 +702,14 @@ button {
 
 <div id="lightbox" aria-hidden="true">
     <div class="lightbox-bar">
-        <a id="original" target="_blank" rel="noopener">
-            Open original &#8599;
-        </a>
+        <a id="original" target="_blank" rel="noopener">Open original ↗</a>
         <span id="image-name"></span>
         <button id="close" aria-label="Close">&times;</button>
     </div>
 
-    <button class="nav" id="prev" aria-label="Previous">
-        &#8249;
-    </button>
-
+    <button class="nav" id="prev" aria-label="Previous">&#8249;</button>
     <img id="full-image" alt="Original photograph">
-
-    <button class="nav" id="next" aria-label="Next">
-        &#8250;
-    </button>
-
+    <button class="nav" id="next" aria-label="Next">&#8250;</button>
     <div id="counter"></div>
 </div>
 
@@ -509,7 +718,6 @@ const OWNER = "KamyarPhotoAccount";
 const REPO = "Photos";
 const BRANCH = "main";
 const PAGE_SIZE = 30;
-
 const IMAGE_EXTS = /\.(jpg|jpeg|png|webp|gif|bmp|avif)$/i;
 
 const main = document.getElementById("main");
@@ -533,11 +741,8 @@ let downloadName = "";
 let downloadIsAlbum = false;
 
 function saved(key, fallback) {
-    try {
-        return localStorage.getItem(key) || fallback;
-    } catch (_) {
-        return fallback;
-    }
+    try { return localStorage.getItem(key) || fallback; }
+    catch (_) { return fallback; }
 }
 
 let quality = saved("photoQuality", "low");
@@ -547,9 +752,7 @@ if (!["low", "high"].includes(quality)) quality = "low";
 if (!["en", "fa"].includes(language)) language = "en";
 
 function remember(key, value) {
-    try {
-        localStorage.setItem(key, value);
-    } catch (_) {}
+    try { localStorage.setItem(key, value); } catch (_) {}
 }
 
 const translations = {
@@ -586,7 +789,13 @@ const translations = {
         cancel: "Cancel",
         noPhotos: "No photographs yet.",
         large: "Large album: downloading may require significant memory and data. Continue?",
-        incomplete: "Some photographs may not be listed."
+        incomplete: "Some photographs may not be listed.",
+        heroTag: "Personal Collection",
+        heroSub: "People, travel, nature, family and memories — collected in one living gallery.",
+        browseAlbums: "Browse Albums",
+        slideshow: "Slideshow",
+        years: "Years",
+        liveWindow: "Live Preview"
     },
     fa: {
         title: "عکس‌های من",
@@ -621,16 +830,20 @@ const translations = {
         cancel: "انصراف",
         noPhotos: "هنوز عکسی وجود ندارد.",
         large: "این آلبوم حجیم است و دانلود آن ممکن است حافظه و اینترنت زیادی مصرف کند. ادامه می‌دهید؟",
-        incomplete: "ممکن است بعضی عکس‌ها نمایش داده نشوند."
+        incomplete: "ممکن است بعضی عکس‌ها نمایش داده نشوند.",
+        heroTag: "مجموعه شخصی",
+        heroSub: "آدم‌ها، سفر، طبیعت، خانواده و خاطره‌ها — در یک گالری زنده.",
+        browseAlbums: "مشاهده آلبوم‌ها",
+        slideshow: "نمایش اسلایدی",
+        years: "سال",
+        liveWindow: "پیش‌نمایش زنده"
     }
 };
 
 const t = key => translations[language][key];
 
 function number(n) {
-    return Number(n).toLocaleString(
-        language === "fa" ? "fa-IR" : "en-US"
-    );
+    return Number(n).toLocaleString(language === "fa" ? "fa-IR" : "en-US");
 }
 
 function element(tag, className, text) {
@@ -645,8 +858,7 @@ function encoded(path) {
 }
 
 function rawUrl(path) {
-    return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/` +
-        encoded(path);
+    return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/` + encoded(path);
 }
 
 function previewUrl(path) {
@@ -667,34 +879,28 @@ function albumName(path) {
 
 function downloadFileName(path, mode) {
     const name = fileName(path);
-    return mode === "high"
-        ? name
-        : name.replace(/\.[^.]+$/, "") + ".webp";
+    return mode === "high" ? name : name.replace(/\.[^.]+$/, "") + ".webp";
 }
 
-/* Header preferences */
-
+/* Header controls */
 const preferences = element("div", "preferences");
 
 const qualityLabel = element("label", "preference");
 const qualityText = element("span");
 const qualitySelect = element("select");
-
 qualitySelect.add(new Option("", "low"));
 qualitySelect.add(new Option("", "high"));
 qualitySelect.value = quality;
-
 qualityLabel.append(qualityText, qualitySelect);
 
 const languageLabel = element("label", "preference");
 const languageText = element("span");
 const languageSelect = element("select");
-
 languageSelect.add(new Option("English", "en"));
 languageSelect.add(new Option("فارسی", "fa"));
 languageSelect.value = language;
-
 languageLabel.append(languageText, languageSelect);
+
 preferences.append(qualityLabel, languageLabel);
 
 const hint = element("div");
@@ -714,60 +920,161 @@ languageSelect.onchange = () => {
     updateInterface();
 };
 
-/* Lightweight lazy image loading */
-
-function makeImage(path) {
+function makeImage(path, wrapperForLoading = null) {
     const img = element("img");
-
     img.loading = "lazy";
     img.decoding = "async";
     img.alt = fileName(path);
 
-    img.onload = () => img.classList.add("loaded");
+    if (wrapperForLoading) wrapperForLoading.classList.add("loading");
+
+    img.onload = () => {
+        img.classList.add("loaded");
+        wrapperForLoading?.classList.remove("loading");
+    };
 
     img.onerror = () => {
         img.classList.add("loaded");
         img.alt = t("unavailable");
-        img.parentElement?.classList.add("failed");
+        wrapperForLoading?.classList.remove("loading");
     };
 
     img.src = imageUrl(path);
     return img;
 }
 
-/* Download buttons */
-
 function downloadButton(paths, name, isAlbum) {
     const button = element("button", "download-icon");
-
     button.title = t(isAlbum ? "downloadAlbum" : "downloadPhoto");
     button.setAttribute("aria-label", button.title);
 
     button.innerHTML = `
-        <svg viewBox="0 0 24 24"
-             fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round"
-             stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3v12"/>
             <path d="m7 10 5 5 5-5"/>
             <path d="M4 16v4h16v-4"/>
         </svg>`;
 
-    button.onclick = () => openDownload(paths, name, isAlbum);
+    button.onclick = (e) => {
+        e.stopPropagation();
+        openDownload(paths, name, isAlbum);
+    };
     return button;
 }
 
-/* Album homepage */
+function getHeroPhotos() {
+    const all = [];
+    for (const [, paths] of albums) {
+        for (const p of paths.slice(0, 4)) {
+            all.push(p);
+        }
+    }
+
+    if (all.length === 0) return [];
+
+    const deduped = [...new Set(all)];
+    const needed = 24;
+    const result = [];
+
+    while (result.length < needed) {
+        result.push(...deduped);
+    }
+
+    return result.slice(0, needed);
+}
+
+function makeHeroWall() {
+    const wall = element("div", "hero-wall");
+    const heroPhotos = getHeroPhotos();
+
+    const shapes = ["medium", "tall", "small", "wide", "medium", "small"];
+
+    for (let c = 0; c < 4; c++) {
+        const track = element("div", "hero-track");
+        const shifted = heroPhotos.slice(c * 4).concat(heroPhotos.slice(0, c * 4));
+        const doubled = shifted.concat(shifted);
+
+        doubled.forEach((path, i) => {
+            const tile = element("div", "hero-tile " + shapes[(i + c) % shapes.length]);
+            tile.appendChild(makeImage(path, tile));
+            track.appendChild(tile);
+        });
+
+        wall.appendChild(track);
+    }
+
+    wall.appendChild(element("div", "hero-wall-fade-top"));
+    wall.appendChild(element("div", "hero-wall-fade-bottom"));
+    return wall;
+}
+
+function scrollToAlbums() {
+    const target = document.getElementById("albums-section");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function startSlideshow() {
+    const firstAlbum = albums.keys().next().value;
+    if (!firstAlbum) return;
+    location.hash = encodeURIComponent(firstAlbum);
+}
+
+function makeHeroSection() {
+    const hero = element("section", "hero");
+    const shell = element("div", "hero-shell");
+
+    shell.appendChild(makeHeroWall());
+    shell.appendChild(element("div", "hero-overlay"));
+
+    const content = element("div", "hero-content");
+    content.appendChild(element("div", "hero-kicker", t("heroTag")));
+
+    const title = element("h2", "hero-title", t("title"));
+    content.appendChild(title);
+
+    const subtitle = element("div", "hero-subtitle", t("heroSub"));
+    content.appendChild(subtitle);
+
+    const stats = element("div", "hero-stats");
+    const stat1 = element("div", "hero-stat");
+    stat1.append(element("strong", "", number(totalPhotos)), element("span", "", t("photos")));
+
+    const stat2 = element("div", "hero-stat");
+    stat2.append(element("strong", "", number(albums.size)), element("span", "", t("albums")));
+
+    const stat3 = element("div", "hero-stat");
+    stat3.append(element("strong", "", "2003–2024"), element("span", "", t("years")));
+
+    stats.append(stat1, stat2, stat3);
+    content.appendChild(stats);
+
+    const actions = element("div", "hero-actions");
+    const browse = element("button", "hero-primary", t("browseAlbums"));
+    browse.onclick = scrollToAlbums;
+
+    const slide = element("button", "hero-secondary", t("slideshow"));
+    slide.onclick = startSlideshow;
+
+    actions.append(browse, slide);
+    content.appendChild(actions);
+
+    shell.appendChild(content);
+    hero.appendChild(shell);
+    return hero;
+}
 
 function showAlbums(resetScroll = true) {
     currentAlbum = null;
     currentPage = 0;
-
     main.replaceChildren();
 
-    meta.textContent =
-        `${number(totalPhotos)} ${t("photos")} - ` +
-        `${number(albums.size)} ${t("albums")}`;
+    meta.textContent = `${number(totalPhotos)} ${t("photos")} - ${number(albums.size)} ${t("albums")}`;
+
+    main.appendChild(makeHeroSection());
+
+    const albumsSection = element("section");
+    albumsSection.id = "albums-section";
 
     const grid = element("div", "grid");
 
@@ -782,7 +1089,7 @@ function showAlbums(resetScroll = true) {
         const wrapper = element("div", "album-wrapper");
         const card = element("button", "album");
 
-        card.appendChild(makeImage(photos[0]));
+        card.appendChild(makeImage(photos[0], card));
 
         const info = element("div", "album-info");
 
@@ -791,8 +1098,7 @@ function showAlbums(resetScroll = true) {
 
         info.append(
             name,
-            element("div", "album-count",
-                `${number(photos.length)} ${t("photos")}`)
+            element("div", "album-count", `${number(photos.length)} ${t("photos")}`)
         );
 
         card.appendChild(info);
@@ -801,15 +1107,12 @@ function showAlbums(resetScroll = true) {
             location.hash = encodeURIComponent(folder);
         };
 
-        wrapper.append(
-            card,
-            downloadButton(photos, albumName(folder), true)
-        );
-
+        wrapper.append(card, downloadButton(photos, albumName(folder), true));
         grid.appendChild(wrapper);
     }
 
-    main.appendChild(grid);
+    albumsSection.appendChild(grid);
+    main.appendChild(albumsSection);
 
     if (truncated) {
         main.appendChild(element("div", "status", t("incomplete")));
@@ -817,8 +1120,6 @@ function showAlbums(resetScroll = true) {
 
     if (resetScroll) window.scrollTo(0, 0);
 }
-
-/* Individual albums */
 
 function showAlbum(folder, page = 0, resetScroll = true) {
     if (!albums.has(folder)) {
@@ -830,7 +1131,6 @@ function showAlbum(folder, page = 0, resetScroll = true) {
 
     const photos = albums.get(folder);
     const totalPages = Math.ceil(photos.length / PAGE_SIZE);
-
     currentPage = Math.max(0, Math.min(page, totalPages - 1));
 
     const start = currentPage * PAGE_SIZE;
@@ -838,30 +1138,19 @@ function showAlbum(folder, page = 0, resetScroll = true) {
 
     main.replaceChildren();
 
-    meta.textContent =
-        `${albumName(folder)} - ${number(photos.length)} ${t("photos")}`;
+    meta.textContent = `${albumName(folder)} - ${number(photos.length)} ${t("photos")}`;
 
     const toolbar = element("div", "toolbar");
 
     const back = element("button", "control", t("back"));
+    back.onclick = () => { location.hash = ""; };
 
-    back.onclick = () => {
-        location.hash = "";
-    };
-
-    const downloadAll = element(
-        "button", "control", t("downloadAlbum")
-    );
-
-    downloadAll.onclick = () => {
-        openDownload(photos, albumName(folder), true);
-    };
+    const downloadAll = element("button", "control", t("downloadAlbum"));
+    downloadAll.onclick = () => { openDownload(photos, albumName(folder), true); };
 
     toolbar.append(
         back,
-        element("span", "",
-            `${t("showing")} ${number(start + 1)}-${number(end)} ` +
-            `${t("of")} ${number(photos.length)}`),
+        element("span", "", `${t("showing")} ${number(start + 1)}-${number(end)} ${t("of")} ${number(photos.length)}`),
         downloadAll
     );
 
@@ -871,22 +1160,17 @@ function showAlbum(folder, page = 0, resetScroll = true) {
 
     for (let i = start; i < end; i++) {
         const path = photos[i];
-
         const wrapper = element("div", "photo-wrapper");
         const tile = element("button", "photo");
 
         tile.append(
-            makeImage(path),
+            makeImage(path, tile),
             element("span", "filename", fileName(path))
         );
 
         tile.onclick = () => openPhoto(i);
 
-        wrapper.append(
-            tile,
-            downloadButton([path], fileName(path), false)
-        );
-
+        wrapper.append(tile, downloadButton([path], fileName(path), false));
         grid.appendChild(wrapper);
     }
 
@@ -906,8 +1190,7 @@ function showAlbum(folder, page = 0, resetScroll = true) {
 
         pagination.append(
             previous,
-            element("span", "",
-                `${number(currentPage + 1)} / ${number(totalPages)}`),
+            element("span", "", `${number(currentPage + 1)} / ${number(totalPages)}`),
             next
         );
 
@@ -917,37 +1200,30 @@ function showAlbum(folder, page = 0, resetScroll = true) {
     if (resetScroll) window.scrollTo(0, 0);
 }
 
-/* Fullscreen photo viewer */
-
 const viewerDownload = element("button", "control");
-
 viewerDownload.onclick = () => {
     const photos = albums.get(currentAlbum);
     if (!photos) return;
-
-    const path = photos[currentPhoto];
-    openDownload([path], fileName(path), false);
+    openDownload([photos[currentPhoto]], fileName(photos[currentPhoto]), false);
 };
 
-document.querySelector(".lightbox-bar")
-    .insertBefore(viewerDownload, document.getElementById("close"));
+document.querySelector(".lightbox-bar").insertBefore(
+    viewerDownload,
+    document.getElementById("close")
+);
 
 function openPhoto(index) {
     const photos = albums.get(currentAlbum);
     if (!photos?.length) return;
 
     currentPhoto = (index + photos.length) % photos.length;
-
     const path = photos[currentPhoto];
     const requestedUrl = imageUrl(path);
 
     fullImage.style.opacity = "0";
     fullImage.alt = fileName(path);
 
-    fullImage.onload = () => {
-        fullImage.style.opacity = "1";
-    };
-
+    fullImage.onload = () => { fullImage.style.opacity = "1"; };
     fullImage.onerror = () => {
         fullImage.style.opacity = "1";
         fullImage.alt = t("unavailable");
@@ -957,9 +1233,7 @@ function openPhoto(index) {
 
     document.getElementById("original").href = rawUrl(path);
     document.getElementById("image-name").textContent = fileName(path);
-
-    document.getElementById("counter").textContent =
-        `${number(currentPhoto + 1)} / ${number(photos.length)}`;
+    document.getElementById("counter").textContent = `${number(currentPhoto + 1)} / ${number(photos.length)}`;
 
     lightbox.classList.add("open");
     lightbox.setAttribute("aria-hidden", "false");
@@ -974,12 +1248,8 @@ function closePhoto() {
 }
 
 document.getElementById("close").onclick = closePhoto;
-
-document.getElementById("prev").onclick =
-    () => openPhoto(currentPhoto - 1);
-
-document.getElementById("next").onclick =
-    () => openPhoto(currentPhoto + 1);
+document.getElementById("prev").onclick = () => openPhoto(currentPhoto - 1);
+document.getElementById("next").onclick = () => openPhoto(currentPhoto + 1);
 
 lightbox.onclick = event => {
     if (event.target === lightbox) closePhoto();
@@ -987,37 +1257,31 @@ lightbox.onclick = event => {
 
 document.addEventListener("keydown", event => {
     if (dialog.open || !lightbox.classList.contains("open")) return;
-
     if (event.key === "Escape") closePhoto();
     if (event.key === "ArrowLeft") openPhoto(currentPhoto - 1);
     if (event.key === "ArrowRight") openPhoto(currentPhoto + 1);
 });
 
 let touchStart = 0;
-
 lightbox.addEventListener("touchstart", event => {
     touchStart = event.changedTouches[0].clientX;
 }, { passive: true });
 
 lightbox.addEventListener("touchend", event => {
     const delta = event.changedTouches[0].clientX - touchStart;
-
     if (Math.abs(delta) > 50) {
         openPhoto(currentPhoto + (delta < 0 ? 1 : -1));
     }
 }, { passive: true });
 
-/* Download quality dialog */
-
+/* Download dialog */
 const dialog = element("dialog");
 dialog.id = "download-dialog";
 
 const dialogTitle = element("h2");
 const dialogName = element("div");
-
 const highButton = element("button", "download-choice");
 const lowButton = element("button", "download-choice");
-
 const progress = element("progress");
 progress.id = "download-progress";
 progress.max = 100;
@@ -1029,26 +1293,14 @@ status.setAttribute("aria-live", "polite");
 
 const cancel = element("button", "control");
 
-dialog.append(
-    dialogTitle,
-    dialogName,
-    highButton,
-    lowButton,
-    progress,
-    status,
-    cancel
-);
-
+dialog.append(dialogTitle, dialogName, highButton, lowButton, progress, status, cancel);
 document.body.appendChild(dialog);
 
 let downloadController = null;
 
 cancel.onclick = () => {
-    if (downloadBusy) {
-        downloadController?.abort();
-    } else {
-        dialog.close();
-    }
+    if (downloadBusy) downloadController?.abort();
+    else dialog.close();
 };
 
 dialog.addEventListener("cancel", event => {
@@ -1062,19 +1314,15 @@ highButton.onclick = () => startDownload("high");
 lowButton.onclick = () => startDownload("low");
 
 function translateDialog() {
-    dialogTitle.textContent =
-        t(downloadIsAlbum ? "downloadAlbum" : "downloadPhoto");
-
+    dialogTitle.textContent = t(downloadIsAlbum ? "downloadAlbum" : "downloadPhoto");
     highButton.replaceChildren(
         element("strong", "", t("high")),
         element("small", "", t("highDesc"))
     );
-
     lowButton.replaceChildren(
         element("strong", "", t("low")),
         element("small", "", t("lowDesc"))
     );
-
     cancel.textContent = t("cancel");
 }
 
@@ -1085,13 +1333,11 @@ function openDownload(paths, name, isAlbum) {
 
     dialogName.textContent = name;
     dialogName.dir = "auto";
-
     status.textContent = "";
     progress.hidden = true;
     progress.value = 0;
 
     translateDialog();
-
     if (!dialog.open) dialog.showModal();
 }
 
@@ -1103,18 +1349,13 @@ function loadZipLibrary() {
     if (!zipLibrary) {
         zipLibrary = new Promise((resolve, reject) => {
             const script = element("script");
-
-            script.src =
-                "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
-
+            script.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
             script.onload = () => resolve(window.JSZip);
-
             script.onerror = () => {
                 zipLibrary = null;
                 script.remove();
                 reject(new Error("ZIP library unavailable"));
             };
-
             document.head.appendChild(script);
         });
     }
@@ -1125,86 +1366,56 @@ function loadZipLibrary() {
 function saveBlob(blob, name) {
     const url = URL.createObjectURL(blob);
     const link = element("a");
-
     link.href = url;
     link.download = name;
-
     document.body.appendChild(link);
     link.click();
     link.remove();
-
     setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 async function fetchPhoto(path, mode, signal) {
     const response = await fetch(imageUrl(path, mode), { signal });
-
-    if (!response.ok) {
-        throw new Error(
-            `${fileName(path)} - HTTP ${response.status}`
-        );
-    }
-
+    if (!response.ok) throw new Error(`${fileName(path)} - HTTP ${response.status}`);
     return response.blob();
 }
 
 async function startDownload(mode) {
     if (downloadBusy) return;
 
-    const estimatedBytes = downloadPaths.reduce(
-        (sum, path) => sum + (originalSizes.get(path) || 0), 0
-    );
+    const estimatedBytes = downloadPaths.reduce((sum, path) => sum + (originalSizes.get(path) || 0), 0);
 
-    if (
-        downloadIsAlbum &&
-        mode === "high" &&
-        estimatedBytes > 250 * 1024 * 1024
-    ) {
+    if (downloadIsAlbum && mode === "high" && estimatedBytes > 250 * 1024 * 1024) {
         if (!window.confirm(t("large"))) return;
     }
 
     downloadBusy = true;
     downloadController = new AbortController();
-
     const signal = downloadController.signal;
 
     highButton.disabled = true;
     lowButton.disabled = true;
-
     progress.hidden = false;
     progress.value = 0;
-
     status.textContent = t("preparing");
 
     try {
         if (!downloadIsAlbum) {
             const path = downloadPaths[0];
             const blob = await fetchPhoto(path, mode, signal);
-
             if (signal.aborted) throw new Error("Cancelled");
-
             saveBlob(blob, downloadFileName(path, mode));
-
         } else {
             const JSZip = await loadZipLibrary();
             const zip = new JSZip();
 
-            // Sequential downloads avoid saturating the connection.
             for (let i = 0; i < downloadPaths.length; i++) {
                 if (signal.aborted) throw new Error("Cancelled");
-
                 const path = downloadPaths[i];
-
-                status.textContent =
-                    `${t("downloading")} ${number(i + 1)} / ` +
-                    `${number(downloadPaths.length)}`;
-
+                status.textContent = `${t("downloading")} ${number(i + 1)} / ${number(downloadPaths.length)}`;
                 const blob = await fetchPhoto(path, mode, signal);
-
                 zip.file(downloadFileName(path, mode), blob);
-
-                progress.value =
-                    ((i + 1) / downloadPaths.length) * 90;
+                progress.value = ((i + 1) / downloadPaths.length) * 90;
             }
 
             status.textContent = t("packing");
@@ -1220,70 +1431,49 @@ async function startDownload(mode) {
             if (signal.aborted) throw new Error("Cancelled");
 
             const safeName = downloadName.replace(/[\\/:*?"<>|]/g, "_");
-
             saveBlob(archive, `${safeName}_${mode}_quality.zip`);
         }
 
         progress.value = 100;
         status.textContent = t("completed");
-
     } catch (error) {
-        status.textContent = signal.aborted
-            ? t("cancel")
-            : `${t("failed")} (${error.message})`;
-
+        status.textContent = signal.aborted ? t("cancel") : `${t("failed")} (${error.message})`;
     } finally {
         downloadBusy = false;
         downloadController = null;
-
         highButton.disabled = false;
         lowButton.disabled = false;
         cancel.textContent = t("close");
     }
 }
 
-/* Immediate language and quality changes */
-
 function updateInterface() {
     const scrollPosition = window.scrollY;
     const viewerOpen = lightbox.classList.contains("open");
 
     document.documentElement.lang = language;
-    document.documentElement.dir =
-        language === "fa" ? "rtl" : "ltr";
+    document.documentElement.dir = language === "fa" ? "rtl" : "ltr";
 
     document.title = t("title");
     document.querySelector("header h1").textContent = t("title");
 
     qualityText.textContent = t("quality");
     languageText.textContent = t("language");
-
     qualitySelect.options[0].textContent = t("low");
     qualitySelect.options[1].textContent = t("high");
-
-    hint.textContent =
-        t(quality === "high" ? "highHint" : "lowHint");
+    hint.textContent = t(quality === "high" ? "highHint" : "lowHint");
 
     viewerDownload.textContent = t("download");
-
-    document.getElementById("original").textContent =
-        t("original") + " ↗";
-
-    document.getElementById("close")
-        .setAttribute("aria-label", t("close"));
-
-    document.getElementById("prev")
-        .setAttribute("aria-label", t("previous"));
-
-    document.getElementById("next")
-        .setAttribute("aria-label", t("next"));
+    document.getElementById("original").textContent = t("original") + " ↗";
+    document.getElementById("close").setAttribute("aria-label", t("close"));
+    document.getElementById("prev").setAttribute("aria-label", t("previous"));
+    document.getElementById("next").setAttribute("aria-label", t("next"));
 
     translateDialog();
 
     if (!ready) {
         meta.textContent = "";
-        main.replaceChildren(element("div", "status",
-            t(loadError ? "failed" : "loading")));
+        main.replaceChildren(element("div", "status", t(loadError ? "failed" : "loading")));
         return;
     }
 
@@ -1293,22 +1483,15 @@ function updateInterface() {
         return;
     }
 
-    if (currentAlbum !== null) {
-        showAlbum(currentAlbum, currentPage, false);
-    } else {
-        showAlbums(false);
-    }
+    if (currentAlbum !== null) showAlbum(currentAlbum, currentPage, false);
+    else showAlbums(false);
 
     window.scrollTo(0, scrollPosition);
-
     if (viewerOpen) openPhoto(currentPhoto);
 }
 
-/* Navigation and automatic photo discovery */
-
 function navigate() {
     if (!ready) return;
-
     closePhoto();
 
     if (!totalPhotos) {
@@ -1317,11 +1500,8 @@ function navigate() {
     }
 
     try {
-        if (location.hash.length > 1) {
-            showAlbum(decodeURIComponent(location.hash.slice(1)));
-        } else {
-            showAlbums();
-        }
+        if (location.hash.length > 1) showAlbum(decodeURIComponent(location.hash.slice(1)));
+        else showAlbums();
     } catch (_) {
         showAlbums();
     }
@@ -1331,17 +1511,12 @@ window.addEventListener("hashchange", navigate);
 
 async function loadPhotos() {
     try {
-        const api =
-            `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
-
+        const api = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
         const response = await fetch(api);
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const data = await response.json();
-
         truncated = Boolean(data.truncated);
 
         const photos = (data.tree || [])
@@ -1359,7 +1534,6 @@ async function loadPhotos() {
 
         albums.clear();
         originalSizes.clear();
-
         totalPhotos = photos.length;
 
         for (const item of photos) {
@@ -1369,14 +1543,12 @@ async function loadPhotos() {
             originalSizes.set(path, item.size || 0);
 
             if (!albums.has(folder)) albums.set(folder, []);
-
             albums.get(folder).push(path);
         }
 
         ready = true;
         updateInterface();
         navigate();
-
     } catch (error) {
         loadError = true;
         updateInterface();
@@ -1390,5 +1562,3 @@ loadPhotos();
 
 </body>
 </html>
-
-
